@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+
+{% block title %}Mis Divisiones — Club La Tablada{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Mis Divisiones</h1>
+</div>
+
+{% if divisiones %}
+<div class="section-grid">
+  {% for d in divisiones %}
+  <a class="section-card" href="{% url 'division' d.id %}">
+    <div class="icon">🏉</div>
+    <h2>{{ d.nombre }}</h2>
+    <p>{{ d.deporte }}</p>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align:center; color:#777; padding:3rem 1rem;">
+  <p style="font-size:2rem; margin-bottom:.5rem;">🏟️</p>
+  <p>Todavía no estás asignado a ninguna división.</p>
+  <p style="font-size:.85rem; margin-top:.4rem;">Contactá al administrador para que te agregue.</p>
+</div>
+{% endif %}
+{% endblock %}

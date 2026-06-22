@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Club La Tablada{% endblock %}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #1a1a1a; }
+
+    nav {
+      background: #1a4c2e;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .75rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    nav .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: .02em; text-decoration:none; color:#fff; }
+    nav .nav-links { display: flex; align-items: center; gap: .1rem; flex-wrap: nowrap; }
+    nav a {
+      color: #d4f0dd; text-decoration: none; font-size: .82rem;
+      padding: .3rem .45rem; border-radius: 5px; transition: background .15s;
+      white-space: nowrap;
+    }
+    nav a:hover, nav a.active { background: rgba(255,255,255,.18); color: #fff; }
+    nav .sep { color: rgba(255,255,255,.25); padding: 0 .15rem; font-size:.8rem; }
+
+    main { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+
+    .card {
+      background: #fff; border-radius: 8px; padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 1.25rem;
+    }
+    .card-title {
+      font-size: .75rem; color: #1a4c2e; text-transform: uppercase;
+      letter-spacing: .06em; font-weight: 700; margin-bottom: .75rem;
+    }
+
+    .badge { display:inline-block; font-size:.75rem; font-weight:600; padding:.2rem .55rem; border-radius:99px; }
+    .badge-green  { background:#d4f0dd; color:#155724; }
+    .badge-yellow { background:#fff3cd; color:#7c5700; }
+    .badge-red    { background:#fde8e8; color:#7c1c1c; }
+    .badge-gray   { background:#e9ecef; color:#555; }
+
+    .section-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:1rem; }
+    .section-card {
+      background:#fff; border-radius:8px; padding:1.5rem;
+      box-shadow:0 1px 3px rgba(0,0,0,.08); text-align:center;
+      text-decoration:none; color:#1a1a1a;
+      transition:box-shadow .15s, transform .1s;
+    }
+    .section-card:hover { box-shadow:0 4px 12px rgba(0,0,0,.12); transform:translateY(-2px); }
+    .section-card.disabled { opacity:.45; cursor:default; pointer-events:none; }
+    .section-card .icon { font-size:2rem; margin-bottom:.5rem; }
+    .section-card h2 { font-size:.85rem; color:#1a4c2e; text-transform:uppercase; letter-spacing:.04em; }
+    .section-card p  { font-size:.8rem; color:#777; margin-top:.2rem; }
+
+    .messages { list-style:none; margin-bottom:1rem; }
+    .messages li { padding:.5rem .75rem; border-radius:6px; margin-bottom:.4rem; font-size:.9rem; }
+    .messages li.success { background:#d4f0dd; color:#155724; }
+    .messages li.error   { background:#fde8e8; color:#7c1c1c; }
+    .messages li.warning { background:#fff3cd; color:#7c5700; }
+    .messages li.info    { background:#d0e8ff; color:#0a3d6e; }
+
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th { text-align:left; padding:.5rem .75rem; border-bottom:2px solid #e9ecef; color:#555; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; }
+    td { padding:.6rem .75rem; border-bottom:1px solid #f0f0f0; }
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background:#f8fbf8; }
+    .num { text-align:right; }
+
+    .filtros { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; }
+    .filtros select, .filtros input {
+      padding:.4rem .65rem; border:1px solid #ccc; border-radius:6px; font-size:.9rem; background:#fff;
+    }
+    .filtros button {
+      padding:.4rem .9rem; background:#1a4c2e; color:#fff; border:none; border-radius:6px; font-size:.9rem; cursor:pointer;
+    }
+    .filtros a { font-size:.85rem; color:#1a4c2e; }
+
+    .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.25rem; }
+    .page-header h1 { font-size:1.25rem; font-weight:700; }
+
+    @media (max-width:600px) {
+      nav { padding:.6rem 1rem; }
+      nav a { font-size:.8rem; padding:.25rem .4rem; }
+      main { margin:1rem auto; }
+      th, td { padding:.4rem .5rem; }
+    }
+  </style>
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<nav>
+  <a class="brand" href="{% url 'dashboard' %}">Club La Tablada</a>
+  <div class="nav-links">
+    <a href="{% url 'feed' %}" {% if request.resolver_match.url_name == 'feed' %}class="active"{% endif %}>Noticias</a>
+    <a href="{% url 'calendario' %}" {% if request.resolver_match.url_name == 'calendario' %}class="active"{% endif %}>Calendario</a>
+    <a href="{% url 'mis_divisiones' %}" {% if request.resolver_match.url_name in 'mis_divisiones,division' %}class="active"{% endif %}>Mi División</a>
+    <a href="{% url 'gimnasio' %}" {% if request.resolver_match.url_name == 'gimnasio' %}class="active"{% endif %}>Gimnasio</a>
+    <a href="{% url 'mensajes' %}" {% if request.resolver_match.url_name == 'mensajes' %}class="active"{% endif %} style="position:relative;">
+      Mensajes
+      {% if mensajes_no_leidos %}
+      <span style="position:absolute;top:-4px;right:-6px;background:#e74c3c;color:#fff;font-size:.65rem;font-weight:700;min-width:16px;height:16px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;padding:0 3px;">{{ mensajes_no_leidos }}</span>
+      {% endif %}
+    </a>
+    <a href="{% url 'perfil' %}" {% if request.resolver_match.url_name == 'perfil' %}class="active"{% endif %}>Mi Perfil</a>
+    <span class="sep">|</span>
+    <a href="{% url 'logout' %}">Salir</a>
+  </div>
+</nav>
+{% endif %}
+
+<main>
+  {% if messages %}
+  <ul class="messages">
+    {% for msg in messages %}
+    <li class="{{ msg.tags }}">{{ msg }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

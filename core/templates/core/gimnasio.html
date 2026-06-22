@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}
+
+{% block title %}Gimnasio — Club La Tablada{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Agenda del Gimnasio</h1>
+  <div style="display:flex; gap:.5rem; align-items:center;">
+    <a href="?semana={{ semana_anterior }}" style="color:#1a4c2e; font-size:.9rem; padding:.3rem .6rem; border:1px solid #ccc; border-radius:5px; text-decoration:none;">← Anterior</a>
+    {% if semana_offset != 0 %}<a href="?semana=0" style="font-size:.85rem; color:#555;">Hoy</a>{% endif %}
+    <a href="?semana={{ semana_siguiente }}" style="color:#1a4c2e; font-size:.9rem; padding:.3rem .6rem; border:1px solid #ccc; border-radius:5px; text-decoration:none;">Siguiente →</a>
+  </div>
+</div>
+
+<p style="color:#555; font-size:.9rem; margin-bottom:1.25rem;">
+  Semana del {{ inicio_semana|date:"j \d\e F" }} al {{ fin_semana|date:"j \d\e F \d\e Y" }}
+</p>
+
+{% for dia, turnos in dias.items %}
+<div class="card" style="padding:1rem 1.25rem;">
+  <div style="display:flex; align-items:center; gap:.75rem; margin-bottom:{% if turnos %}.75rem{% else %}0{% endif %};">
+    <strong style="min-width:110px;">{{ dia|date:"l j/m" }}</strong>
+    {% if not turnos %}<span style="font-size:.85rem; color:#aaa;">Sin turnos ocupados</span>{% endif %}
+  </div>
+  {% for turno in turnos %}
+  <div style="display:flex; gap:1rem; align-items:flex-start; padding:.5rem 0; border-bottom:1px solid #f0f0f0; flex-wrap:wrap;">
+    <span style="min-width:110px; font-size:.9rem; color:#1a4c2e; font-weight:600;">
+      {{ turno.hora_inicio|time:"H:i" }} – {{ turno.hora_fin|time:"H:i" }}
+    </span>
+    <div>
+      <span style="font-weight:500;">
+        {% if turno.division %}{{ turno.division }}{% else %}{{ turno.grupo }}{% endif %}
+      </span>
+      <span style="font-size:.85rem; color:#777; margin-left:.4rem;">· {{ turno.actividad }}</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

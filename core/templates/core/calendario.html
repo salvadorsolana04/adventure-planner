@@ -1,0 +1,97 @@
+{% extends "core/base.html" %}
+
+{% block title %}Calendario — Club La Tablada{% endblock %}
+
+{% block content %}
+<h1 style="font-size:1.25rem; font-weight:700; margin-bottom:1.25rem;">Calendario</h1>
+
+<!-- Filtros -->
+<div class="card" style="padding:1rem 1.25rem;">
+  <form method="get" class="filtros">
+    <select name="division">
+      <option value="">Todas las divisiones</option>
+      {% for d in divisiones %}
+      <option value="{{ d.id }}" {% if filtro_division == d.id|stringformat:"s" %}selected{% endif %}>
+        {{ d.deporte }} — {{ d.nombre }}
+      </option>
+      {% endfor %}
+    </select>
+    <select name="torneo">
+      <option value="">Todos los torneos</option>
+      {% for t in torneos %}
+      <option value="{{ t.id }}" {% if filtro_torneo == t.id|stringformat:"s" %}selected{% endif %}>
+        {{ t.nombre }} ({{ t.temporada }})
+      </option>
+      {% endfor %}
+    </select>
+    <button type="submit">Filtrar</button>
+    {% if filtro_division or filtro_torneo %}
+    <a href="{% url 'calendario' %}">Limpiar</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Próximos partidos -->
+<div class="card">
+  <p class="card-title">Próximos partidos</p>
+  {% if proximos %}
+  <table>
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Hora</th>
+        <th>Local</th>
+        <th>Visitante</th>
+        <th>Sede</th>
+        <th>Torneo</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in proximos %}
+      <tr>
+        <td>{{ p.fecha|date:"d/m/Y" }}</td>
+        <td>{{ p.hora|time:"H:i"|default:"—" }}</td>
+        <td><strong>{{ p.equipo_local }}</strong></td>
+        <td>{{ p.equipo_visitante }}</td>
+        <td style="color:#555; font-size:.85rem;">{{ p.sede|default:"—" }}</td>
+        <td style="color:#555; font-size:.85rem;">{{ p.torneo.nombre }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#777; font-size:.9rem;">No hay partidos programados próximamente.</p>
+  {% endif %}
+</div>
+
+<!-- Resultados recientes -->
+<div class="card">
+  <p class="card-title">Resultados recientes</p>
+  {% if jugados %}
+  <table>
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Local</th>
+        <th>Resultado</th>
+        <th>Visitante</th>
+        <th>Torneo</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in jugados %}
+      <tr>
+        <td>{{ p.fecha|date:"d/m/Y" }}</td>
+        <td>{{ p.equipo_local }}</td>
+        <td style="text-align:center; font-weight:700;">{{ p.puntos_local }} - {{ p.puntos_visitante }}</td>
+        <td>{{ p.equipo_visitante }}</td>
+        <td style="color:#555; font-size:.85rem;">{{ p.torneo.nombre }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#777; font-size:.9rem;">Aún no hay resultados cargados.</p>
+  {% endif %}
+</div>
+{% endblock %}

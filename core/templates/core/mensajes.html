@@ -1,0 +1,34 @@
+{% extends "core/base.html" %}
+
+{% block title %}Mensajes — Club La Tablada{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Mensajes</h1>
+</div>
+
+{% if recibidos %}
+{% for msg in recibidos %}
+<div class="card" style="{% if not msg.leido %}border-left:3px solid #1a4c2e;{% endif %}">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.5rem;">
+    <div style="display:flex; align-items:center; gap:.6rem;">
+      {% if not msg.leido %}
+      <span class="badge badge-green" style="font-size:.7rem;">Nuevo</span>
+      {% endif %}
+      <strong style="font-size:.9rem;">
+        {{ msg.autor.get_full_name|default:msg.autor.username }}
+      </strong>
+      <span style="font-size:.8rem; color:#888;">· {{ msg.autor.get_rol_club_display }}</span>
+    </div>
+    <span style="font-size:.78rem; color:#aaa;">{{ msg.fecha|date:"j/m/Y H:i" }}</span>
+  </div>
+  <p style="line-height:1.65; white-space:pre-wrap;">{{ msg.contenido }}</p>
+</div>
+{% endfor %}
+{% else %}
+<div class="card" style="text-align:center; color:#777; padding:3rem 1rem;">
+  <p style="font-size:2rem; margin-bottom:.5rem;">✉️</p>
+  <p>No tenés mensajes recibidos.</p>
+</div>
+{% endif %}
+{% endblock %}

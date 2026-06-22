@@ -1,0 +1,160 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ division }} — Club La Tablada{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ division.deporte }} — {{ division.nombre }}</h1>
+  <a href="{% url 'mis_divisiones' %}" style="font-size:.85rem; color:#1a4c2e;">← Mis divisiones</a>
+</div>
+
+<!-- Próximos entrenamientos -->
+<div class="card">
+  <p class="card-title">Próximos entrenamientos</p>
+  {% if entrenamientos %}
+  {% for e in entrenamientos %}
+  <div style="padding:.75rem 0; border-bottom:1px solid #f0f0f0;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:.5rem;">
+      <div>
+        <strong>{{ e.fecha|date:"l j \d\e F" }}</strong>
+        <span style="color:#555; font-size:.9rem; margin-left:.5rem;">{{ e.hora_inicio|time:"H:i" }}{% if e.hora_fin %} – {{ e.hora_fin|time:"H:i" }}{% endif %}</span>
+      </div>
+      <div style="text-align:right; font-size:.88rem; color:#555;">
+        {{ e.sede }}{% if e.cancha %} · {{ e.cancha }}{% endif %}
+      </div>
+    </div>
+    {% if e.elementos_requeridos %}
+    <p style="margin-top:.4rem; font-size:.85rem; color:#777;">
+      <strong style="color:#555;">Llevar:</strong> {{ e.elementos_requeridos }}
+    </p>
+    {% endif %}
+    {% if e.estructura %}
+    <p style="margin-top:.3rem; font-size:.85rem; color:#777; white-space:pre-wrap;">{{ e.estructura }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% else %}
+  <p style="color:#777; font-size:.9rem;">No hay entrenamientos programados próximamente.</p>
+  {% endif %}
+</div>
+
+<!-- Tablas de posiciones por torneo -->
+{% if tablas %}
+{% for torneo, tabla in tablas.items %}
+<div class="card">
+  <p class="card-title">Tabla — {{ torneo.nombre }} ({{ torneo.temporada }})</p>
+  {% if tabla %}
+  <table>
+    <thead>
+      <tr>
+        <th style="width:2rem;">#</th>
+        <th>Equipo</th>
+        <th class="num">PJ</th>
+        <th class="num">PG</th>
+        <th class="num">PE</th>
+        <th class="num">PP</th>
+        <th class="num">PF</th>
+        <th class="num">PC</th>
+        <th class="num">+B</th>
+        <th class="num" style="color:#1a4c2e; font-weight:700;">Pts</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in tabla %}
+      <tr {% if row.equipo.es_del_club %}style="font-weight:500;"{% endif %}>
+        <td style="color:#aaa;">{{ forloop.counter }}</td>
+        <td>
+          {{ row.equipo.nombre }}
+          {% if not row.equipo.es_del_club %}<span style="font-size:.75rem; color:#aaa;"> (rival)</span>{% endif %}
+        </td>
+        <td class="num">{{ row.pj }}</td>
+        <td class="num">{{ row.pg }}</td>
+        <td class="num">{{ row.pe }}</td>
+        <td class="num">{{ row.pp }}</td>
+        <td class="num">{{ row.pf }}</td>
+        <td class="num">{{ row.pc }}</td>
+        <td class="num" style="font-size:.8rem; color:#888;">+{{ row.bonus_of|add:row.bonus_def }}</td>
+        <td class="num" style="font-weight:700; color:#1a4c2e;">{{ row.puntos }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p style="font-size:.75rem; color:#aaa; margin-top:.6rem;">
+    PJ=jugados · PG=ganados · PE=empatados · PP=perdidos · PF/PC=puntos favor/contra · +B=bonus
+  </p>
+  {% else %}
+  <p style="color:#777; font-size:.9rem;">Aún no hay resultados cargados para este torneo.</p>
+  {% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+<!-- Tablón -->
+<div class="card">
+  <p class="card-title">Tablón de la división</p>
+
+  {% if puede_publicar %}
+  <form method="post" action="{% url 'publicar_tablon' division.id %}" style="margin-bottom:1.5rem; padding-bottom:1.25rem; border-bottom:2px solid #f0f0f0;">
+    {% csrf_token %}
+    <textarea name="contenido" rows="3" placeholder="Escribí un mensaje para la división…"
+      style="width:100%; padding:.6rem .75rem; border:1px solid #ccc; border-radius:6px; font-size:.95rem; resize:vertical; font-family:inherit;"></textarea>
+
+    <details style="margin-top:.6rem;">
+      <summary style="font-size:.83rem; color:#1a4c2e; cursor:pointer; user-select:none;">+ Agregar adjunto (link, foto o video)</summary>
+      <div style="margin-top:.6rem; display:flex; gap:.5rem; flex-wrap:wrap; align-items:center;">
+        <select name="adjunto_tipo" style="padding:.35rem .6rem; border:1px solid #ccc; border-radius:5px; font-size:.88rem;">
+          <option value="link">Link</option>
+          <option value="foto">Foto</option>
+          <option value="video">Video</option>
+        </select>
+        <input type="url" name="adjunto_url" placeholder="https://…"
+          style="flex:1; min-width:180px; padding:.35rem .65rem; border:1px solid #ccc; border-radius:5px; font-size:.88rem;">
+        <input type="text" name="adjunto_desc" placeholder="Descripción (opcional)"
+          style="flex:1; min-width:140px; padding:.35rem .65rem; border:1px solid #ccc; border-radius:5px; font-size:.88rem;">
+      </div>
+    </details>
+
+    <div style="margin-top:.75rem; text-align:right;">
+      <button type="submit"
+        style="padding:.45rem 1.1rem; background:#1a4c2e; color:#fff; border:none; border-radius:6px; font-size:.92rem; cursor:pointer;">
+        Publicar
+      </button>
+    </div>
+  </form>
+  {% endif %}
+
+  {% if publicaciones %}
+  {% for pub in publicaciones %}
+  <div style="padding:.9rem 0; border-bottom:1px solid #f5f5f5;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem;">
+      <strong style="font-size:.9rem;">{{ pub.autor.get_full_name|default:pub.autor.username }}</strong>
+      <span style="font-size:.78rem; color:#aaa;">{{ pub.fecha|date:"j/m/Y H:i" }}</span>
+    </div>
+    <p style="line-height:1.6; white-space:pre-wrap; font-size:.95rem;">{{ pub.contenido }}</p>
+    {% for adj in pub.adjuntos.all %}
+    <div style="margin-top:.5rem;">
+      {% if adj.tipo == 'foto' %}
+        <a href="{{ adj.url }}" target="_blank" rel="noopener"
+           style="display:inline-flex; align-items:center; gap:.3rem; font-size:.85rem; color:#1a4c2e; text-decoration:none;">
+          📷 {% if adj.descripcion %}{{ adj.descripcion }}{% else %}Ver foto{% endif %}
+        </a>
+      {% elif adj.tipo == 'video' %}
+        <a href="{{ adj.url }}" target="_blank" rel="noopener"
+           style="display:inline-flex; align-items:center; gap:.3rem; font-size:.85rem; color:#1a4c2e; text-decoration:none;">
+          🎥 {% if adj.descripcion %}{{ adj.descripcion }}{% else %}Ver video{% endif %}
+        </a>
+      {% else %}
+        <a href="{{ adj.url }}" target="_blank" rel="noopener"
+           style="display:inline-flex; align-items:center; gap:.3rem; font-size:.85rem; color:#1a4c2e; text-decoration:none;">
+          🔗 {% if adj.descripcion %}{{ adj.descripcion }}{% else %}{{ adj.url|truncatechars:60 }}{% endif %}
+        </a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  {% else %}
+  <p style="color:#777; font-size:.9rem;">Todavía no hay publicaciones en este tablón.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "core/base.html" %}
+
+{% block title %}Inicio — Club La Tablada{% endblock %}
+
+{% block content %}
+<div class="card">
+  <p class="card-title">Panel principal</p>
+  <p style="font-size:1.05rem;">Bienvenido, <strong>{{ user.get_full_name|default:user.username }}</strong></p>
+  <p style="color:#555; font-size:.9rem; margin-top:.25rem;">Rol: {{ user.get_rol_club_display }}</p>
+</div>
+
+{% if proximos_entrenamientos %}
+<div class="card">
+  <p class="card-title">Próximos entrenamientos</p>
+  <table>
+    <thead><tr><th>Fecha</th><th>Hora</th><th>División</th><th>Sede</th></tr></thead>
+    <tbody>
+      {% for e in proximos_entrenamientos %}
+      <tr>
+        <td>{{ e.fecha|date:"d/m/Y" }}</td>
+        <td>{{ e.hora_inicio|time:"H:i" }}</td>
+        <td><a href="{% url 'division' e.division.id %}" style="color:#1a4c2e;">{{ e.division }}</a></td>
+        <td style="color:#555; font-size:.85rem;">{{ e.sede }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="section-grid">
+  <a class="section-card" href="{% url 'feed' %}">
+    <div class="icon">📰</div>
+    <h2>Noticias</h2>
+    <p>Feed del club</p>
+  </a>
+  <a class="section-card" href="{% url 'calendario' %}">
+    <div class="icon">📋</div>
+    <h2>Calendario</h2>
+    <p>Fixture y resultados</p>
+  </a>
+  <a class="section-card" href="{% url 'mis_divisiones' %}">
+    <div class="icon">🏉</div>
+    <h2>Mi División</h2>
+    <p>Entrenamientos y tablas</p>
+  </a>
+  <a class="section-card" href="{% url 'gimnasio' %}">
+    <div class="icon">🏋️</div>
+    <h2>Gimnasio</h2>
+    <p>Agenda semanal</p>
+  </a>
+  <a class="section-card" href="{% url 'perfil' %}">
+    <div class="icon">👤</div>
+    <h2>Mi Perfil</h2>
+    <p>Cuota y habilitación</p>
+  </a>
+</div>
+{% endblock %}

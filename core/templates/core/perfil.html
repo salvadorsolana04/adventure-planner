@@ -1,0 +1,112 @@
+{% extends "core/base.html" %}
+
+{% block title %}Mi Perfil — Club La Tablada{% endblock %}
+
+{% block content %}
+<h1 style="font-size:1.25rem; font-weight:700; margin-bottom:1.25rem;">Mi Perfil</h1>
+
+<!-- Datos personales -->
+<div class="card">
+  <p class="card-title">Datos personales</p>
+  <table>
+    <tr><td style="color:#555; width:140px;">Nombre</td><td><strong>{{ user.get_full_name|default:"—" }}</strong></td></tr>
+    <tr><td style="color:#555;">Usuario</td><td>{{ user.username }}</td></tr>
+    <tr><td style="color:#555;">Email</td><td>{{ user.email }}</td></tr>
+    <tr><td style="color:#555;">Teléfono</td><td>{{ user.telefono|default:"—" }}</td></tr>
+    <tr><td style="color:#555;">Fecha de nac.</td><td>{{ user.fecha_nacimiento|date:"d/m/Y"|default:"—" }}</td></tr>
+    <tr><td style="color:#555;">Rol</td><td>{{ user.get_rol_club_display }}</td></tr>
+  </table>
+</div>
+
+<!-- Membresías -->
+{% if user.membresias.exists %}
+<div class="card">
+  <p class="card-title">Mis divisiones</p>
+  <table>
+    <thead>
+      <tr><th>Deporte</th><th>División</th><th>Rol deportivo</th></tr>
+    </thead>
+    <tbody>
+      {% for m in user.membresias.all %}
+      <tr>
+        <td>{{ m.division.deporte }}</td>
+        <td>{{ m.division.nombre }}</td>
+        <td>{{ m.get_rol_display }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Habilitación -->
+<div class="card">
+  <p class="card-title">Habilitación para jugar</p>
+  {% if habilitacion %}
+  <div style="display:flex; align-items:center; gap:.75rem; margin-bottom:1rem;">
+    {% if habilitacion.estado == 'habilitado' %}
+    <span class="badge badge-green" style="font-size:.9rem; padding:.3rem .8rem;">✓ Habilitado</span>
+    {% else %}
+    <span class="badge badge-yellow" style="font-size:.9rem; padding:.3rem .8rem;">⚠ Con requisitos pendientes</span>
+    {% endif %}
+  </div>
+  <table>
+    <tr>
+      <td style="color:#555; width:160px;">Apto físico</td>
+      <td>{% if habilitacion.apto_fisico %}<span class="badge badge-green">Sí</span>{% else %}<span class="badge badge-red">No</span>{% endif %}</td>
+    </tr>
+    <tr>
+      <td style="color:#555;">Ficha médica</td>
+      <td>{% if habilitacion.ficha_medica %}<span class="badge badge-green">Sí</span>{% else %}<span class="badge badge-red">No</span>{% endif %}</td>
+    </tr>
+    <tr>
+      <td style="color:#555;">Seguro</td>
+      <td>{% if habilitacion.seguro %}<span class="badge badge-green">Sí</span>{% else %}<span class="badge badge-red">No</span>{% endif %}</td>
+    </tr>
+    {% if habilitacion.observaciones %}
+    <tr>
+      <td style="color:#555;">Observaciones</td>
+      <td>{{ habilitacion.observaciones }}</td>
+    </tr>
+    {% endif %}
+  </table>
+  <p style="font-size:.78rem; color:#aaa; margin-top:.75rem;">
+    Actualizado: {{ habilitacion.fecha_actualizacion|date:"d/m/Y H:i" }}
+  </p>
+  {% else %}
+  <p style="color:#777; font-size:.9rem;">No hay información de habilitación cargada aún. Contactá a secretaría.</p>
+  {% endif %}
+</div>
+
+<!-- Cuotas -->
+<div class="card">
+  <p class="card-title">Estado de cuotas</p>
+  {% if cuotas %}
+  <table>
+    <thead>
+      <tr><th>Período</th><th>Monto</th><th>Estado</th><th>Actualizado</th></tr>
+    </thead>
+    <tbody>
+      {% for c in cuotas %}
+      <tr>
+        <td>{{ c.periodo }}</td>
+        <td>${{ c.monto }}</td>
+        <td>
+          {% if c.estado == 'pagada' %}
+            <span class="badge badge-green">Pagada</span>
+          {% elif c.estado == 'pendiente' %}
+            <span class="badge badge-yellow">Pendiente</span>
+          {% else %}
+            <span class="badge badge-red">Vencida</span>
+          {% endif %}
+        </td>
+        <td style="font-size:.82rem; color:#888;">{{ c.fecha_actualizacion|date:"d/m/Y" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#777; font-size:.9rem;">No hay cuotas registradas aún. Contactá a contaduría.</p>
+  {% endif %}
+</div>
+{% endblock %}

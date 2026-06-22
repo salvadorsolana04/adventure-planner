@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+
+{% block title %}Noticias — Club La Tablada{% endblock %}
+
+{% block content %}
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.25rem;">
+  <h1 style="font-size:1.25rem; font-weight:700;">Noticias del club</h1>
+</div>
+
+{% if noticias %}
+  {% for noticia in noticias %}
+  <div class="card">
+    <h2 style="font-size:1.05rem; margin-bottom:.4rem;">{{ noticia.titulo }}</h2>
+    <p style="font-size:.8rem; color:#888; margin-bottom:.75rem;">
+      {{ noticia.fecha_publicacion|date:"j \d\e F \d\e Y, H:i" }}
+      &nbsp;·&nbsp; {{ noticia.autor.get_full_name|default:noticia.autor.username }}
+    </p>
+    <p style="line-height:1.6; white-space:pre-wrap;">{{ noticia.contenido }}</p>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card" style="text-align:center; color:#777; padding:3rem 1rem;">
+    <p style="font-size:2rem; margin-bottom:.5rem;">📭</p>
+    <p>Todavía no hay noticias publicadas.</p>
+  </div>
+{% endif %}
+{% endblock %}
